@@ -1,36 +1,29 @@
 # DIGIMART
 
-A responsive digital-products marketplace starter for creators and buyers.
+DIGIMART is a Supabase-connected digital-products marketplace frontend.
 
-## Current build
-- Responsive marketplace storefront and product search/category filters
-- Seller listing form with 10%, 15%, and 20% platform commission options
-- Seller dashboard preview and commission breakdown
-- Sample catalog and browser-local demo listings
+## Connected functionality
+- Supabase email/password registration and sign-in
+- Public product catalog loaded from the Supabase database
+- Product search and category filters
+- Seller dashboard with the signed-in seller's own listings
+- Product publishing to Supabase Postgres
+- Row-level security policies for product and profile records
 
-## Independent hosting with GitHub Pages
-The repository includes a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`.
+## Supabase setup
+1. Open the Supabase project configured in `index.html`.
+2. Open **SQL Editor**.
+3. Run the complete script in `supabase/schema.sql`.
+4. In **Authentication → URL Configuration**, set the Site URL to your GitHub Pages address:
+   `https://jamesbishopemmanuel299-source.github.io/DIGIMART/`
+5. Enable email/password authentication. Configure email confirmation according to your preference.
+6. Enable GitHub Pages with **GitHub Actions** as the deployment source if it is not already enabled.
 
-1. Open the repository Settings.
-2. Open Pages under the Code and automation section.
-3. Under Build and deployment, set Source to **GitHub Actions**.
-4. Open the Actions tab and check the **Deploy DIGIMART to GitHub Pages** workflow.
-5. Once the workflow succeeds, the site will be available at:
-   https://jamesbishopemmanuel299-source.github.io/DIGIMART/
+The website uses the Supabase publishable key in the browser. This key is designed for public clients; database access is protected by the row-level security policies in the SQL setup. Never put a Supabase secret/service-role key in frontend code.
 
-Every push to `main` triggers a new deployment. GitHub Pages serves this static site independently of AppDeploy; AppDeploy's platform branding is not part of the repository files.
+## Not yet enabled
+Real payment checkout, payment-provider webhooks, refunds, seller payouts, protected digital-file uploads/downloads, order records, and admin moderation are not implemented. The website intentionally does not show fake purchases, demo balances, sample products, or simulated transactions. Do not accept payments until payment processing and secure file delivery have been implemented and tested.
 
-## Important status
-This is a frontend preview. Listings are stored in the current browser only. Authentication, database persistence, protected file storage, real checkout, payment verification, refunds, and seller payouts are not connected. Do not accept real payments or promise digital delivery until those services are implemented and tested.
-
-## Recommended production stack
-- Supabase Auth, Postgres and Storage with row-level security
-- Server-side payment initialization and verified webhooks
-- Flutterwave marketplace split payments/subaccounts, subject to account eligibility and current provider terms
-- Private, expiring download links after confirmed payment
-- Admin review, seller verification, dispute/refund workflow and immutable transaction ledger
-
-Set the platform commission in the allowed 10–20% range and disclose it to sellers before publication. Payment-provider charges and taxes should be accounted for separately.
-
-## Run locally
-Open `index.html` in a browser. Production features require a secure backend.
+## Deploy
+Pushes to `main` trigger the GitHub Pages workflow. The public site URL is:
+`https://jamesbishopemmanuel299-source.github.io/DIGIMART/`
