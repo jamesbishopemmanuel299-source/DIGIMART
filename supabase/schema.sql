@@ -104,14 +104,20 @@ begin
     nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
     nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
     nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
-    split_part(coalesce(new.email, ''), '@', 1),
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
     'DIGIMART user'
   );
 
-  insert into public.profiles (id, display_name)
-  values (new.id, v_display_name)
-  on conflict (id) do update
-    set display_name = excluded.display_name;
+  -- Profile creation must never prevent Supabase Auth from creating the user.
+  begin
+    insert into public.profiles (id, display_name)
+    values (new.id, v_display_name)
+    on conflict (id) do update
+      set display_name = excluded.display_name;
+  exception when others then
+    raise warning 'DIGIMART profile creation failed for auth user %: SQLSTATE %, message %',
+      new.id, SQLSTATE, SQLERRM;
+  end;
 
   return new;
 end;
