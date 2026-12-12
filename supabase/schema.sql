@@ -48,3 +48,31 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+
+-- Private storage for seller digital product files.
+alter table public.products add column if not exists file_path text;
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('product-files', 'product-files', false, 104857600)
+on conflict (id) do update set public = false, file_size_limit = 104857600;
+
+drop policy if exists "Sellers upload own product files" on storage.objects;
+create policy "Sellers upload own product files"
+on storage.objects for insert to authenticated
+with check (bucket_id = 'product-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "Sellers read own product files" on storage.objects;
+create policy "Sellers read own product files"
+on storage.objects for select to authenticated
+using (bucket_id = 'product-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "Sellers update own product files" on storage.objects;
+create policy "Sellers update own product files"
+on storage.objects for update to authenticated
+using (bucket_id = 'product-files' and (storage.foldername(name))[1] = auth.uid()::text)
+with check (bucket_id = 'product-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "Sellers delete own product files" on storage.objects;
+create policy "Sellers delete own product files"
+on storage.objects for delete to authenticated
+using (bucket_id = 'product-files' and (storage.foldername(name))[1] = auth.uid()::text);
