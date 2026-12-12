@@ -17,6 +17,9 @@ create table if not exists public.products (
   status text not null default 'published' check (status in ('published','draft','removed')),
   created_at timestamptz not null default now()
 );
+-- Upgrade existing installations where products was created before status existed.
+alter table public.products add column if not exists status text not null default 'published';
+alter table public.products add column if not exists file_path text;
 create index if not exists products_public_listing_idx on public.products(status, created_at desc);
 create index if not exists products_seller_idx on public.products(seller_id, created_at desc);
 alter table public.profiles enable row level security;
